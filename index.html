@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bumiku Sayang Bumiku Malang - Media Pembelajaran Kelas 5</title>
+    <style>
+        :root {
+            --navy: #1a365d;
+            --blue-main: #2b6cb0;
+            --blue-light: #ebf8ff;
+            --white: #ffffff;
+            --gray-light: #f7fafc;
+            --accent: #4299e1;
+            --success: #48bb78;
+            --danger: #f56565;
+            --text-dark: #2d3748;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--blue-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- UI Components --- */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 1rem;
+            min-height: 48px;
+        }
+
+        .btn-primary { background: var(--blue-main); color: white; }
+        .btn-primary:hover { background: var(--navy); transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 0 5%;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 10px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            background: var(--blue-main);
+        }
+
+        .controls-top {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* --- Main Content Layout --- */
+        main {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            min-height: 80vh;
+        }
+
+        section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Dashboard / Beranda --- */
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--blue-main), var(--navy));
+            color: white;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .progress-bar-bg {
+            background: #edf2f7;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            background: var(--success);
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* --- Materi Section --- */
+        .materi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .materi-card {
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .materi-card:hover {
+            transform: scale(1.05);
+            border: 2px solid var(--blue-main);
+        }
+
+        .materi-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .materi-viewer {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .flashcard {
+            perspective: 1000px;
+            width: 100%;
+            height: 300px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .flashcard-front { background: var(--white); color: var(--navy); }
+        .flashcard-back { background: var(--navy); color: white; transform: rotateY(180deg); }
+
+        /* --- Latihan Section --- */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .match-item {
+            padding: 15px;
+            background: white;
+            border: 2px dashed var(--blue-main);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .match-item.selected {
+            background: var(--blue-light);
+            border-style: solid;
+        }
+
+        .drop-zone {
+            min-height: 100px;
+            border: 3px dashed #cbd5e0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            padding: 10px;
+        }
+
+        .drag-item {
+            padding: 10px 20px;
+            background: var(--blue-main);
+            color: white;
+            border-radius: 8px;
+            cursor: grab;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                height: auto;
+                padding: 10px;
+            }
+            nav ul {
+                margin-top: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .materi-grid {
+                grid-template-columns: 1fr;
+            }
+            .match-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- Utility Classes --- */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Bumi Sayang</span>
+        </div>
+        <nav>
+            <ul id="main-nav">
+                <li><a href="#" data-target="beranda" class="active">Beranda</a></li>
+                <li><a href="#" data-target="materi">Materi</a></li>
+                <li><a href="#" data-target="latihan">Latihan</a></li>
+                <li><a href="#" data-target="refleksi">Refleksi</a></li>
+                <li><a href="#" data-target="pengembang">Pengembang</a></li>
+            </ul>
+        </nav>
+        <div class="controls-top">
+            <button class="btn btn-primary" id="btn-audio" title="Musik Latar">
+                <span id="audio-icon">🔈</span>
+            </button>
+            <button class="btn btn-primary" id="btn-fullscreen" title="Layar Penuh">
+                <span>⛶</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- SECTION BERANDA -->
+        <section id="beranda" class="active">
+            <div class="hero">
+                <h1>Halo, Penjaga Bumi! 🌍</h1>
+                <p>Mari belajar bagaimana cara menjaga bumi kita agar tetap hijau dan sehat.</p>
+                <button class="btn btn-success mt-20" onclick="navigateTo('materi')">Mulai Belajar Sekarang</button>
+            </div>
+
+            <div class="progress-container">
+                <div class="flex-between">
+                    <h3>Progres Belajarmu</h3>
+                    <span id="progress-text">0% Selesai</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="main-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Badge Pencapaian 🏆</h3>
+                <div id="badges-container" style="display: flex; gap: 15px; margin-top: 15px;">
+                    <div class="badge" title="Mulai Belajar" id="badge-starter" style="opacity: 0.3; text-align: center;">
+                        <div style="font-size: 2rem;">🌱</div>
+                        <small>Pemula</small>
+                    </div>
+                    <div class="badge" title="Menyelesaikan Materi" id="badge-reader" style="opacity: 0.3; text-align: center;">
+                        <div style="font-size: 2rem;">📖</div>
+                        <small>Pembaca</small>
+                    </div>
+                    <div class="badge" title="Juara Latihan" id="badge-expert" style="opacity: 0.3; text-align: center;">
+                        <div style="font-size: 2rem;">🌟</div>
+                        <small>Ahli Bumi</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION MATERI -->
+        <section id="materi">
+            <div id="materi-list">
+                <h2 class="text-center mb-20">Pilih Materi Belajar</h2>
+                <div class="materi-grid mt-20">
+                    <div class="card materi-card" onclick="openMateri(0)">
+                        <div class="materi-icon">🌏</div>
+                        <h3>Bumi Berubah</h3>
+                        <p>Mengapa bumi kita tidak lagi sama seperti dulu?</p>
+                    </div>
+                    <div class="card materi-card" onclick="openMateri(1)">
+                        <div class="materi-icon">🌋</div>
+                        <h3>Bencana Alam</h3>
+                        <p>Mengenal jenis-jenis bencana di sekitar kita.</p>
+                    </div>
+                    <div class="card materi-card" onclick="openMateri(2)">
+                        <div class="materi-icon">🌪️</div>
+                        <h3>Dampak Bencana</h3>
+                        <p>Apa yang terjadi setelah bencana melanda?</p>
+                    </div>
+                    <div class="card materi-card" onclick="openMateri(3)">
+                        <div class="materi-icon">🥀</div>
+                        <h3>Lingkungan Rusak</h3>
+                        <p>Ulah manusia yang menyakiti bumi.</p>
+                    </div>
+                    <div class="card materi-card" onclick="openMateri(4)">
+                        <div class="materi-icon">♻️</div>
+                        <h3>Dampak Sampah</h3>
+                        <p>Bahaya plastik dan sampah bagi masa depan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="materi-content" class="hidden">
+                <button class="btn btn-primary mb-20" onclick="closeMateri()">⬅ Kembali ke Daftar</button>
+                <div class="card materi-viewer">
+                    <div id="materi-body" class="text-center">
+                        <!-- Konten diisi JS -->
+                    </div>
+                    <div class="flex-between mt-20">
+                        <button class="btn btn-primary" id="btn-prev-materi">Sebelumnya</button>
+                        <button class="btn btn-success" id="btn-audio-read">🔊 Dengarkan</button>
+                        <button class="btn btn-primary" id="btn-next-materi">Selanjutnya</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION LATIHAN -->
+        <section id="latihan">
+            <div id="latihan-menu">
+                <h2 class="text-center">Asah Kemampuanmu</h2>
+                <div class="materi-grid mt-20">
+                    <div class="card materi-card" onclick="startQuiz('true-false')">
+                        <div style="font-size: 2.5rem;">✅</div>
+                        <h3>Benar atau Salah</h3>
+                    </div>
+                    <div class="card materi-card" onclick="startQuiz('matching')">
+                        <div style="font-size: 2.5rem;">🔗</div>
+                        <h3>Mencocokkan</h3>
+                    </div>
+                    <div class="card materi-card" onclick="startQuiz('drag-drop')">
+                        <div style="font-size: 2.5rem;">🎯</div>
+                        <h3>Tarik dan Lepas</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-area" class="hidden">
+                <div class="card quiz-container">
+                    <div class="flex-between">
+                        <h3 id="quiz-title">Latihan</h3>
+                        <span id="quiz-progress">Soal 1/5</span>
+                    </div>
+                    <hr class="mt-20">
+                    <div id="quiz-content" class="mt-20">
+                        <!-- Diisi JS -->
+                    </div>
+                    <div id="quiz-feedback" class="mt-20 text-center" style="font-weight: bold;"></div>
+                </div>
+            </div>
+
+            <div id="quiz-result" class="hidden text-center">
+                <div class="card">
+                    <h2>Latihan Selesai! 🎉</h2>
+                    <div style="font-size: 4rem; margin: 20px;">🏆</div>
+                    <h3>Skor Kamu: <span id="final-score">0</span></h3>
+                    <p id="result-message"></p>
+                    <button class="btn btn-primary mt-20" onclick="location.reload()">Ulangi Semua</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION REFLEKSI -->
+        <section id="refleksi">
+            <div class="card">
+                <h2>Refleksi Belajar 📔</h2>
+                <p>Bagaimana perasaanmu setelah belajar hari ini?</p>
+                <div class="flex-between mt-20" style="justify-content: center; gap: 30px;">
+                    <div class="emoji-btn" style="cursor:pointer; font-size: 3rem;" onclick="saveReflection('senang')">😊</div>
+                    <div class="emoji-btn" style="cursor:pointer; font-size: 3rem;" onclick="saveReflection('paham')">🤔</div>
+                    <div class="emoji-btn" style="cursor:pointer; font-size: 3rem;" onclick="saveReflection('belajar')">✍️</div>
+                </div>
+                
+                <div class="mt-20">
+                    <label>Apa yang paling kamu suka?</label>
+                    <textarea id="reflect-text" style="width:100%; height:100px; border-radius:10px; padding:10px; margin-top:10px;" placeholder="Tuliskan pendapatmu..."></textarea>
+                    <button class="btn btn-success mt-20" onclick="submitReflection()">Simpan Refleksi</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION PENGEMBANG -->
+        <section id="pengembang">
+            <div class="card text-center">
+                <div style="width:120px; height:120px; background:#ddd; border-radius:50%; margin: 0 auto 20px;"></div>
+                <h2>Profil Pengembang</h2>
+                <p><strong>Nama:</strong> Tim Edukasi Masa Depan</p>
+                <p><strong>Tujuan:</strong> Menciptakan media pembelajaran yang menyenangkan untuk membantu siswa memahami pentingnya menjaga kelestarian bumi.</p>
+                <hr style="margin: 20px 0;">
+                <p>Aplikasi ini dibuat menggunakan teknologi Web standar tanpa memerlukan koneksi internet tambahan setelah dimuat.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 20px; color: var(--navy); font-size: 0.9rem;">
+        &copy; 2024 Bumiku Sayang Bumiku Malang - Media Pembelajaran Kelas 5 SD
+    </footer>
+
+    <script>
+        /* --- STATE MANAGEMENT --- */
+        const state = {
+            currentSection: 'beranda',
+            progress: JSON.parse(localStorage.getItem('bumi_progress')) || {
+                materiRead: [],
+                quizScore: 0,
+                reflectionDone: false
+            },
+            currentMateriIdx: 0,
+            quizType: '',
+            quizIndex: 0,
+            score: 0,
+            bgmPlaying: false
+        };
+
+        /* --- DATA MATERI --- */
+        const materiData = [
+            {
+                title: "Bumi Berubah",
+                icon: "🌏",
+                desc: "Dulu bumi kita sangat hijau dan sejuk. Namun sekarang, suhu bumi semakin panas. Ini disebut Pemanasan Global. Hal ini terjadi karena terlalu banyak polusi udara dan hutan yang ditebang.",
+                fact: "Es di Kutub Utara mencair karena bumi semakin panas!"
+            },
+            {
+                title: "Bencana Alam",
+                icon: "🌋",
+                desc: "Bencana alam adalah peristiwa luar biasa yang merugikan manusia. Contohnya:\n- Gempa Bumi: Getaran tanah.\n- Tsunami: Gelombang laut besar.\n- Gunung Berapi: Keluarnya magma.\n- Banjir: Air meluap ke daratan.",
+                fact: "Indonesia berada di 'Cincin Api' dunia, makanya sering ada gunung meletus."
+            },
+            {
+                title: "Dampak Bencana",
+                icon: "🌪️",
+                desc: "Bencana alam mengakibatkan kerusakan rumah, kehilangan harta benda, hingga korban jiwa. Lingkungan juga menjadi kotor dan sumber air bersih menjadi sulit ditemukan.",
+                fact: "Setelah bencana, kita harus saling tolong menolong."
+            },
+            {
+                title: "Lingkungan Rusak",
+                icon: "🥀",
+                desc: "Manusia sering merusak alam dengan cara menebang pohon secara liar, memburu hewan langka, dan membuang limbah pabrik ke sungai. Hal ini membuat alam kehilangan keseimbangannya.",
+                fact: "Satu pohon besar bisa menghasilkan oksigen untuk 2 orang."
+            },
+            {
+                title: "Dampak Sampah",
+                icon: "♻️",
+                desc: "Sampah plastik membutuhkan waktu ratusan tahun untuk hancur. Sampah yang dibuang ke laut bisa dimakan ikan dan kura-kura, membuat mereka sakit bahkan mati.",
+                fact: "Kurangi penggunaan plastik sekali pakai mulai sekarang!"
+            }
+        ];
+
+        /* --- NAVIGATION ENGINE --- */
+        const navLinks = document.querySelectorAll('#main-nav a');
+        const sections = document.querySelectorAll('main section');
+
+        function navigateTo(targetId) {
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('data-target') === targetId) link.classList.add('active');
+            });
+            
+            state.currentSection = targetId;
+            updateProgressUI();
+            playAudioEffect('click');
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo(link.getAttribute('data-target'));
+            });
+        });
+
+        /* --- AUDIO ENGINE --- */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playAudioEffect(type) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'click') {
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'correct') {
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                oscillator.frequency.setValueAtTime(220, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        document.getElementById('btn-audio-read').onclick = () => {
+            const text = materiData[state.currentMateriIdx].desc;
+            const uttr = new SpeechSynthesisUtterance(text);
+            uttr.lang = 'id-ID';
+            speechSynthesis.speak(uttr);
+        };
+
+        /* --- MATERI ENGINE --- */
+        function openMateri(idx) {
+            state.currentMateriIdx = idx;
+            document.getElementById('materi-list').classList.add('hidden');
+            document.getElementById('materi-content').classList.remove('hidden');
+            renderMateri();
+            
+            if(!state.progress.materiRead.includes(idx)) {
+                state.progress.materiRead.push(idx);
+                saveState();
+            }
+        }
+
+        function closeMateri() {
+            document.getElementById('materi-list').classList.remove('hidden');
+            document.getElementById('materi-content').classList.add('hidden');
+            speechSynthesis.cancel();
+        }
+
+        function renderMateri() {
+            const item = materiData[state.currentMateriIdx];
+            const body = document.getElementById('materi-body');
+            body.innerHTML = `
+                <div class="flashcard" id="main-flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div style="font-size: 5rem;">${item.icon}</div>
+                            <h2>${item.title}</h2>
+                            <p style="margin-top:15px; color:#666;">(Klik untuk membalik kartu)</p>
+                        </div>
+                        <div class="flashcard-back">
+                            <h3>Tahukah Kamu?</h3>
+                            <p>${item.fact}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-20">
+                    <p style="font-size: 1.1rem; text-align: left;">${item.desc}</p>
+                </div>
+            `;
+
+            document.getElementById('main-flashcard').onclick = function() {
+                this.classList.toggle('flipped');
+                playAudioEffect('click');
+            };
+
+            document.getElementById('btn-prev-materi').disabled = state.currentMateriIdx === 0;
+            document.getElementById('btn-next-materi').disabled = state.currentMateriIdx === materiData.length - 1;
+        }
+
+        document.getElementById('btn-prev-materi').onclick = () => { if(state.currentMateriIdx > 0) openMateri(state.currentMateriIdx - 1); };
+        document.getElementById('btn-next-materi').onclick = () => { if(state.currentMateriIdx < materiData.length - 1) openMateri(state.currentMateriIdx + 1); };
+
+        /* --- QUIZ ENGINE --- */
+        const quizData = {
+            'true-false': [
+                { q: "Sampah plastik sangat mudah hancur di tanah.", a: false },
+                { q: "Gempa bumi adalah getaran yang terjadi di permukaan bumi.", a: true },
+                { q: "Menanam pohon bisa membantu mendinginkan suhu bumi.", a: true }
+            ],
+            'matching': [
+                { q: "Gunung Berapi", a: "Magma" },
+                { q: "Tsunami", a: "Gelombang Laut" },
+                { q: "Banjir", a: "Air Meluap" }
+            ],
+            'drag-drop': [
+                { item: "Puntung Rokok", zone: "Kebakaran Hutan" },
+                { item: "Botol Plastik", zone: "Pencemaran Laut" }
+            ]
+        };
+
+        function startQuiz(type) {
+            state.quizType = type;
+            state.quizIndex = 0;
+            state.score = 0;
+            document.getElementById('latihan-menu').classList.add('hidden');
+            document.getElementById('quiz-area').classList.remove('hidden');
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const content = document.getElementById('quiz-content');
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.innerHTML = "";
+            
+            const currentData = quizData[state.quizType];
+            document.getElementById('quiz-progress').innerText = `Soal ${state.quizIndex + 1}/${currentData.length}`;
+
+            if (state.quizType === 'true-false') {
+                const item = currentData[state.quizIndex];
+                content.innerHTML = `
+                    <h4 class="text-center" style="font-size: 1.3rem;">"${item.q}"</h4>
+                    <div class="flex-between mt-20" style="justify-content:center; gap:20px;">
+                        <button class="btn btn-success" onclick="checkAnswer(true)">BENAR</button>
+                        <button class="btn btn-danger" onclick="checkAnswer(false)">SALAH</button>
+                    </div>
+                `;
+            } else if (state.quizType === 'matching') {
+                content.innerHTML = `
+                    <p class="text-center">Pasangkan bencana dengan kata kuncinya!</p>
+                    <div class="match-grid">
+                        <div class="match-item" id="match-q">${currentData[state.quizIndex].q}</div>
+                        <div class="match-item" onclick="checkAnswer('Magma')">Magma</div>
+                        <div class="match-item" onclick="checkAnswer('Gelombang Laut')">Gelombang Laut</div>
+                        <div class="match-item" onclick="checkAnswer('Air Meluap')">Air Meluap</div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <p class="text-center">Seret penyebab ke dampaknya!</p>
+                    <div class="text-center">
+                        <div class="drag-item" draggable="true" id="drag-1">${currentData[state.quizIndex].item}</div>
+                    </div>
+                    <div class="drop-zone" id="drop-zone">Letakkan di sini jika ini penyebab: <strong>${currentData[state.quizIndex].zone}</strong></div>
+                `;
+                
+                const dragItem = document.getElementById('drag-1');
+                const dropZone = document.getElementById('drop-zone');
+
+                dragItem.ondragstart = (e) => e.dataTransfer.setData('text', 'match');
+                dropZone.ondragover = (e) => e.preventDefault();
+                dropZone.ondrop = (e) => {
+                    e.preventDefault();
+                    checkAnswer(true);
+                };
+            }
+        }
+
+        function checkAnswer(userAns) {
+            const currentData = quizData[state.quizType];
+            const correctAns = currentData[state.quizIndex].a;
+            
+            let isCorrect = false;
+            if (state.quizType === 'true-false' || state.quizType === 'drag-drop') {
+                isCorrect = userAns === correctAns || userAns === true;
+            } else {
+                isCorrect = userAns === correctAns;
+            }
+
+            const feedback = document.getElementById('quiz-feedback');
+            if (isCorrect) {
+                state.score += 20;
+                feedback.innerHTML = "<span style='color:green;'>Hebat! Jawabanmu Benar! 🌟</span>";
+                playAudioEffect('correct');
+            } else {
+                feedback.innerHTML = "<span style='color:red;'>Ayo coba lagi di soal berikutnya! 💪</span>";
+                playAudioEffect('wrong');
+            }
+
+            setTimeout(() => {
+                state.quizIndex++;
+                if (state.quizIndex < currentData.length) {
+                    renderQuiz();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        function showResult() {
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score').innerText = state.score;
+            
+            const msg = state.score >= 40 ? "Kamu benar-benar penjaga bumi sejati!" : "Ayo baca lagi materinya agar lebih paham!";
+            document.getElementById('result-message').innerText = msg;
+            
+            state.progress.quizScore = Math.max(state.progress.quizScore, state.score);
+            saveState();
+        }
+
+        /* --- REFLECTION --- */
+        function submitReflection() {
+            const text = document.getElementById('reflect-text').value;
+            if(!text) return alert("Tuliskan sesuatu ya..");
+            
+            state.progress.reflectionDone = true;
+            saveState();
+            alert("Refleksi berhasil disimpan! Terima kasih.");
+            navigateTo('beranda');
+        }
+
+        function saveReflection(type) {
+            playAudioEffect('click');
+            const emojis = document.querySelectorAll('.emoji-btn');
+            emojis.forEach(e => e.style.transform = "scale(1)");
+            event.target.style.transform = "scale(1.4)";
+        }
+
+        /* --- CORE LOGIC --- */
+        function saveState() {
+            localStorage.setItem('bumi_progress', JSON.stringify(state.progress));
+            updateProgressUI();
+        }
+
+        function updateProgressUI() {
+            const totalMateri = materiData.length;
+            const readMateri = state.progress.materiRead.length;
+            const baseProgress = (readMateri / totalMateri) * 60; // 60% dari materi
+            const quizProgress = state.progress.quizScore > 0 ? 30 : 0; // 30% dari kuis
+            const reflectProgress = state.progress.reflectionDone ? 10 : 0; // 10% refleksi
+            
+            const total = Math.min(100, Math.round(baseProgress + quizProgress + reflectProgress));
+            
+            document.getElementById('main-progress-bar').style.width = total + "%";
+            document.getElementById('progress-text').innerText = total + "% Selesai";
+
+            // Badges
+            if(readMateri > 0) document.getElementById('badge-starter').style.opacity = "1";
+            if(readMateri === totalMateri) document.getElementById('badge-reader').style.opacity = "1";
+            if(state.progress.quizScore >= 60) document.getElementById('badge-expert').style.opacity = "1";
+        }
+
+        /* --- UTILS --- */
+        document.getElementById('btn-fullscreen').onclick = () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        };
+
+        document.getElementById('btn-audio').onclick = () => {
+            const icon = document.getElementById('audio-icon');
+            state.bgmPlaying = !state.bgmPlaying;
+            icon.innerText = state.bgmPlaying ? "🔊" : "🔈";
+            // Di lingkungan browser asli, kita akan memulai audio loop di sini.
+            // Sebagai placeholder, kita hanya memberi feedback visual.
+        };
+
+        // Initialize
+        window.onload = () => {
+            updateProgressUI();
+        };
+
+    </script>
+</body>
+</html>
